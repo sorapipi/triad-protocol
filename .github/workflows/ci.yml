@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22, 24]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Test the heat grid
+        run: node --test examples/toy-heat-grid/src/heat_grid.test.mjs
+
+      - name: Validate example state and reports
+        run: |
+          node scripts/triad.mjs validate --state-dir examples/toy-heat-grid/workspace-state --strict
+          node scripts/triad.mjs validate --report examples/toy-heat-grid/external-reports-box/2026-01-15_01_codex_cfl-guard-impl.md --strict
+          node scripts/triad.mjs validate --report examples/toy-heat-grid/external-reports-box/2026-01-15_02_claude_blind-review.md --blind --strict
+          node scripts/triad.mjs validate --report examples/toy-heat-grid/external-reports-box/2026-01-15_03_codex_edge-case-patch.md --strict
+
+      - name: Scan for privacy leaks
+        run: node scripts/triad.mjs privacy-scan --dir .
+
+      - name: Check skill frontmatter
+        run: |
+          # Use the runner's Ruby standard library to parse quoted and multiline YAML.
+          ruby -ryaml <<'RUBY'
+          skills = Dir.glob("skills/*").select { |path| File.directory?(path) }
+          abort "No skill directories found" if skills.empty?
+          skills.each do |dir|
+            file = File.join(dir, "SKILL.md")
+            header = File.read(file, encoding: "UTF-8")[/\A---[ \t]*\r?\n(.*?)^---[ \t]*\r?$/m, 1]
+            abort "#{file}: missing YAML frontmatter" unless header
+            data = YAML.safe_load(header, filename: file)
+            unless data.is_a?(Hash) && data["name"] == File.basename(dir)
+              abort "#{file}: name must match the skill directory"
+            end
+            description = data["description"]
+            unless description.is_a?(String) && !description.strip.empty? && description.length <= 1024
+              abort "#{file}: description must be a nonblank string of at most 1024 characters"
+            end
+          end
+          RUBY
+
+      - name: Smoke test init, sync, and validate
+        run: |
+          root=/tmp/triad-ci-smoke
+          mkdir "$root"
+          node scripts/triad.mjs init --target "$root/workspace" --project smoke --reports-dir "$root/reports"
+          node scripts/triad.mjs sync --target "$root/workspace"
+          for agent in .agents .codex .claude; do
+            diff -r skills "$root/workspace/$agent/skills"
+          done
+          # Fresh templates intentionally retain placeholders until the first task.
+          node scripts/triad.mjs validate --state-dir "$root/workspace/.triad"

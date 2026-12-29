@@ -1,8 +1,11 @@
 # Triad Protocol
 
+**English** | [简体中文](README.zh-CN.md)
+
 **File-First, Separation-of-Powers Collaboration Protocol for Multi-Agent Engineering & Research**
 *(Antigravity + Codex + Claude Code — Zero CLI Lock-In, Zero Dependencies)*
 
+[![CI](https://github.com/sorapipi/triad-protocol/actions/workflows/ci.yml/badge.svg)](https://github.com/sorapipi/triad-protocol/actions/workflows/ci.yml)
 [![Agent Skills Standard](https://img.shields.io/badge/Agent%20Skills-Open%20Standard-blue)](https://agentskills.io)
 [![Compatible Agents](https://img.shields.io/badge/Agents-Antigravity%20%7C%20Codex%20%7C%20Claude%20Code-7c3aed)](#install)
 [![Zero Dependencies](https://img.shields.io/badge/CLI-Zero%20Dependencies%20(Node%20%E2%89%A518)-16a34a)](#cli-commands)
@@ -18,17 +21,17 @@ Running multiple AI coding agents on a serious research or systems repository us
 
 ```mermaid
 flowchart LR
-    P["1. Read-Only Planning\n(Antigravity · Orchestrator)"]
-    H1["2. Human Authorization\n(Scope + Write Gate)"]
-    I["3. Implementation + Report\n(Codex · Implementer)"]
-    R["4. Independent / Blind Review\n(Claude Code · Read-Only)"]
-    H2["5. Human Arbitration\n& Controlled Git Commit"]
-    L["6. Ledger Update & Archival\n(Antigravity · Single-Writer)"]
+    P["1. Read-Only Planning<br/>(Antigravity · Orchestrator)"]
+    H1["2. Human Authorization<br/>(Scope + Write Gate)"]
+    I["3. Implementation + Report<br/>(Codex · Implementer)"]
+    R["4. Independent / Blind Review<br/>(Claude Code · Read-Only)"]
+    H2["5. Human Arbitration<br/>& Controlled Git Commit"]
+    L["6. Ledger Update & Archival<br/>(Antigravity · Single-Writer)"]
 
     P --> H1 --> I --> R --> H2 --> L
-    R -. "CHANGES_REQUESTED\n(no self-edit)" .-> H2
+    R -. "CHANGES_REQUESTED<br/>(no self-edit)" .-> H2
     H2 -. "Targeted Patch" .-> I
-    L -. "Session Health YELLOW/RED\nFresh-Thread Handoff" .-> P
+    L -. "Session Health YELLOW/RED<br/>Fresh-Thread Handoff" .-> P
 ```
 
 > **Role Swapping**: Codex and Claude Code can swap Implementer and Reviewer roles on any task—the only iron rule is **the agent that wrote the code can never finalize verification of that code**.

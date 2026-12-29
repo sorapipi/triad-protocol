@@ -11,3 +11,4 @@ Thumbs.db
 # Local test scratch & external report boxes if accidentally placed inside workspace
 .triad-test-tmp/
 *-reports-box/
+!examples/toy-heat-grid/external-reports-box/
