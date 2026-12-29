@@ -1,0 +1,30 @@
+{
+  "name": "triad-protocol",
+  "version": "1.0.0",
+  "description": "File-first separation-of-powers collaboration protocol & Agent Skills for Antigravity, Codex, and Claude Code.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sorapipi/triad-protocol.git"
+  },
+  "keywords": [
+    "agent-skills",
+    "ai-agents",
+    "multi-agent",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "handoff",
+    "blind-review",
+    "protocol"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test examples/toy-heat-grid/src/heat_grid.test.mjs",
+    "validate:demo": "node scripts/triad.mjs validate --state-dir examples/toy-heat-grid/workspace-state --strict",
+    "privacy:scan": "node scripts/triad.mjs privacy-scan --dir ."
+  }
+}
