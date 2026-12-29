@@ -10,6 +10,7 @@
 ## Blind Isolation Declaration
 - **Implemented Any Part of This Change**: `NO`
 - **Read Prior Conversation / Implementer Reasoning**: `NO`
+- **Platform Auto-Injection Pre-Check**: `PASS (last 5 commits, branch name, and changed paths contain no answer spoilers)`
 - **Inputs Inspected**: Objective spec for `TASK-004`, live `git diff`, `examples/toy-heat-grid/src/heat_grid.mjs`, `examples/toy-heat-grid/src/heat_grid.test.mjs`.
 
 ---

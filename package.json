@@ -1,6 +1,6 @@
 {
   "name": "triad-protocol",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "File-first separation-of-powers collaboration protocol & Agent Skills for Antigravity, Codex, and Claude Code.",
   "type": "module",
   "license": "MIT",
@@ -23,8 +23,8 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-    "test": "node --test examples/toy-heat-grid/src/heat_grid.test.mjs",
-    "validate:demo": "node scripts/triad.mjs validate --state-dir examples/toy-heat-grid/workspace-state --strict",
+    "test": "node --test examples/toy-heat-grid/src/heat_grid.test.mjs scripts/triad.test.mjs",
+    "validate:demo": "node scripts/triad.mjs validate --state-dir examples/toy-heat-grid/workspace-state --strict && node scripts/triad.mjs validate --report examples/toy-heat-grid/external-reports-box/2026-01-15_01_codex_cfl-guard-impl.md --strict && node scripts/triad.mjs validate --report examples/toy-heat-grid/external-reports-box/2026-01-15_02_claude_blind-review.md --blind --strict && node scripts/triad.mjs validate --report examples/toy-heat-grid/external-reports-box/2026-01-15_03_codex_edge-case-patch.md --strict",
     "privacy:scan": "node scripts/triad.mjs privacy-scan --dir ."
   }
 }

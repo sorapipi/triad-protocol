@@ -6,6 +6,7 @@
  */
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -20,6 +21,23 @@ const AGENT_SKILL_DIRS = {
   codex: [".agents/skills", ".codex/skills"],
   claude: [".claude/skills"],
 };
+
+const GLOBAL_AGENT_SKILL_DIRS = {
+  antigravity: [".gemini/config/skills"],
+  codex: [".codex/skills"],
+  claude: [".claude/skills"],
+};
+
+const ANTI_TAILGATING_PATTERNS = [
+  { label: "pending commit", regex: /\bpending\s+commit\b/i },
+  { label: "not yet committed/reviewed", regex: /\bnot\s+yet\s+(?:committed|reviewed)\b/i },
+  { label: "uncommitted changes", regex: /\buncommitted\s+changes?\b/i },
+  { label: "awaiting review/commit", regex: /\bawaiting\s+(?:review|commit)\b/i },
+  { label: "本轮尚未复核", regex: /本轮尚未复核/ },
+  { label: "尚未复核", regex: /尚未复核/ },
+  { label: "待提交", regex: /待提交/ },
+  { label: "本轮未提交", regex: /本轮未提交/ },
+];
 
 function printUsage() {
   console.log(`Triad Protocol CLI (zero-dependency)
@@ -39,14 +57,17 @@ Commands:
   sync          Sync Triad skills into Antigravity, Codex, and Claude Code directories
                 Options:
                   --target <dir>        Target workspace directory (default: .)
+                  --global              Sync to user-global agent skill directories under home:
+                                        ~/.gemini/config/skills, ~/.codex/skills, ~/.claude/skills
                   --agents <list>       Comma-separated: antigravity,codex,claude
                                         (default: antigravity,codex,claude)
 
   validate      Verify integrity of .triad/ state files and/or append-only reports
                 Options:
-                  --state-dir <dir>     Path to .triad/ directory to validate
-                  --report <file>       Path to a report markdown file to validate
+                  --state-dir <dir>     Path to .triad/ directory (incl. anti-tailgating warnings)
+                  --report <file>       Path to a report markdown file (line-1 Session: for non-blind)
                   --blind               Validate --report using Strict Blind Review rules
+                                        (accepts APPROVED | ACCEPTED_WITH_FOLLOW_UP | CHANGES_REQUESTED | BLOCKED)
                   --strict              Fail on unreplaced <placeholder> markers
 
   privacy-scan  Scan a directory for accidental local paths, emails, or secret patterns
@@ -150,7 +171,17 @@ function runInit(flags) {
 }
 
 function runSync(flags) {
-  const targetDir = path.resolve(flags.target || ".");
+  const isGlobal = Boolean(flags.global);
+  if (isGlobal && flags.target) {
+    console.error("[triad sync] ERROR: Cannot combine --global with --target.");
+    process.exit(1);
+  }
+
+  const baseDir = isGlobal
+    ? path.resolve(flags.home || process.env.TRIAD_HOME || os.homedir())
+    : path.resolve(flags.target || ".");
+  const dirMap = isGlobal ? GLOBAL_AGENT_SKILL_DIRS : AGENT_SKILL_DIRS;
+
   const agents = String(flags.agents || "antigravity,codex,claude")
     .split(",")
     .map((s) => s.trim().toLowerCase())
@@ -168,7 +199,7 @@ function runSync(flags) {
 
   const destRelDirs = new Set();
   for (const agent of agents) {
-    const dirs = AGENT_SKILL_DIRS[agent];
+    const dirs = dirMap[agent];
     if (!dirs) {
       console.error(`[triad sync] ERROR: Unknown agent "${agent}". Expected: antigravity, codex, claude`);
       process.exit(1);
@@ -176,9 +207,10 @@ function runSync(flags) {
     for (const d of dirs) destRelDirs.add(d);
   }
 
-  console.log(`[triad sync] Syncing ${skillDirs.length} skill(s) into ${targetDir}`);
+  const modeLabel = isGlobal ? "global" : "workspace";
+  console.log(`[triad sync] Syncing ${skillDirs.length} skill(s) (${modeLabel} -> ${baseDir})`);
   for (const relDir of destRelDirs) {
-    const absDestRoot = path.join(targetDir, relDir);
+    const absDestRoot = path.join(baseDir, relDir);
     fs.mkdirSync(absDestRoot, { recursive: true });
     for (const skill of skillDirs) {
       const src = path.join(SKILLS_SRC, skill);
@@ -216,6 +248,26 @@ function validateStateDir(stateDir, strict) {
     } else if (/<(?:TASK-ID|replace-with-[^>]+)>/.test(text)) {
       warnings.push(`${fileName}: contains template placeholder (expected before first real task)`);
     }
+
+    // Anti-tailgating scan: warn on self-referential status phrases that go stale on commit
+    const lines = text.split(/\r?\n/);
+    let inFence = false;
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i];
+      if (/^\s*```/.test(line)) {
+        inFence = !inFence;
+        continue;
+      }
+      if (inFence) continue;
+      for (const rule of ANTI_TAILGATING_PATTERNS) {
+        if (rule.regex.test(line)) {
+          warnings.push(
+            `${fileName}:L${i + 1}: anti-tailgating reminder ("${rule.label}") — rely on live git status/log instead of stale self-referential status in repo Markdown`,
+          );
+          break;
+        }
+      }
+    }
   }
 
   return { errors, warnings };
@@ -237,6 +289,7 @@ function validateReportFile(reportPath, isBlind, strict) {
   }
 
   const text = fs.readFileSync(reportPath, "utf8");
+  const firstLine = text.replace(/^\uFEFF/, "").split(/\r?\n/)[0] || "";
   const requiredTags = ["FACT (Measured)", "PARAPHRASE (Reported)", "UNKNOWN"];
   for (const tag of requiredTags) {
     if (!text.includes(tag)) {
@@ -254,10 +307,15 @@ function validateReportFile(reportPath, isBlind, strict) {
     if (hasSessionHealth) {
       errors.push(`${baseName}: strict blind review report MUST omit "## Session Health"`);
     }
-    if (!/\b(APPROVED|CHANGES_REQUESTED|BLOCKED)\b/.test(text)) {
-      errors.push(`${baseName}: blind review report missing explicit Verdict (APPROVED | CHANGES_REQUESTED | BLOCKED)`);
+    if (!/\b(APPROVED|ACCEPTED_WITH_FOLLOW_UP|CHANGES_REQUESTED|BLOCKED)\b/.test(text)) {
+      errors.push(
+        `${baseName}: blind review report missing explicit Verdict (APPROVED | ACCEPTED_WITH_FOLLOW_UP | CHANGES_REQUESTED | BLOCKED)`,
+      );
     }
   } else {
+    if (!/^Session:\s+\S+/.test(firstLine)) {
+      errors.push(`${baseName}: non-blind report line 1 MUST start with "Session: <thread-name>"`);
+    }
     if (!hasSessionHealth) {
       errors.push(`${baseName}: non-blind report missing required "## Session Health" footer`);
     }

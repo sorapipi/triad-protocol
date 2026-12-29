@@ -5,7 +5,7 @@ license: MIT
 compatibility: Works with Claude Code (.claude/skills/), Codex (.agents/skills/ and .codex/skills/), and Antigravity (.agents/skills/).
 metadata:
   author: sorapipi
-  version: "1.0.0"
+  version: "1.2.0"
 ---
 
 # Triad Blind Review — Independent & Context-Isolated Verification
@@ -23,11 +23,12 @@ Review is strictly **read-only** with respect to source code and `.triad/` state
 | **Tier 1: Standard Independent Review** | Docs, small refactors, test additions, routine bug fixes | `HANDOFF.md`, `WORKFLOW_SPEC.md`, live `git diff`, source files, cited implementer report path | Scanning `<reports_dir>` arbitrarily; editing source files; approving own edits |
 | **Tier 2: Strict Blind Review** | Algorithms, numerical solvers, concurrency, security/auth, schema/state changes | **ONLY** the objective problem statement/spec, live `git diff`, target source files, and canonical verification commands | **ALL prior chat history, implementer reasoning, implementer report prose, and Orchestrator commentary.** Start in a fresh, context-isolated session. |
 
-### Blindness Integrity Check
+### Blindness Integrity Check & Platform Auto-Injection Pre-Check
 Before starting a **Tier 2 Strict Blind Review**, verify:
 1. You did NOT implement the changes under review.
 2. You have NOT read the implementer's narrative report or prior thread transcript.
-3. If prior reasoning was accidentally pasted into your prompt, declare `BLIND_ISOLATION_COMPROMISED` at the top of your report and ask the Human whether to downgrade to Tier 1 or re-run in a clean session.
+3. **Platform Auto-Injection Pre-Check**: Many agent platforms automatically inject Git context into fresh sessions. Before starting, verify that the target repository's **last 5 Git commit subjects** (`git log -n 5 --format=%s`), **current branch name**, and **working-tree changed paths** do NOT spoil candidate answers or reveal implementer reasoning. If zero-injection cannot be guaranteed inside the repository, run the blind review inside an **isolated directory outside the Git repository** containing only the clean target files and diff snapshot.
+4. If prior reasoning was accidentally pasted or injected into your prompt, declare `BLIND_ISOLATION_COMPROMISED` at the top of your report and ask the Human whether to downgrade to Tier 1 or re-run in a clean isolated directory.
 
 ---
 
@@ -47,6 +48,7 @@ Never approve a change by reading diff text alone. Follow these steps:
    - Write a new report to `<reports_dir>/YYYY-MM-DD_<seq>_<reviewer>_<slug>.md` using [references/blind-review-template.md](references/blind-review-template.md).
    - Choose one unambiguous verdict:
      - `APPROVED` — All measured checks pass and no blocking or major defects remain.
+     - `ACCEPTED_WITH_FOLLOW_UP` — Core implementation is sound, with only a deterministic micro-patch required. Reviewer provides the exact micro-patch specification plus expected **byte count** and **SHA-256** digest for each patched file. If the Implementer applies the micro-patch matching the exact byte count & SHA-256 and all live verification tests pass, a second Stage 4 review may be skipped to proceed directly to Stage 5 Human Arbitration & controlled commit.
      - `CHANGES_REQUESTED` — Concrete defects or missing edge-case guards found (cite exact file, line/symbol, reproduction, and minimal fix direction—do NOT edit the code yourself).
      - `BLOCKED` — Environment cannot run live verification, or scope/spec is contradictory.
 

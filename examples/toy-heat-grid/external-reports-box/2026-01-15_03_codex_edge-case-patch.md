@@ -1,9 +1,17 @@
+Session: [T-102][Impl] toy-heat-grid TASK-004
+
 # Report — `TASK-004 (Pass 2): Patch Blind-Review Findings F1 & F2`
 
 - **Date**: `2026-01-15`
 - **Role / Agent**: `Implementer (Codex)`
 - **Task Handoff**: `examples/toy-heat-grid/workspace-state/HANDOFF.md` (`TASK-004`)
 - **Report Mode**: `NON-BLIND`
+
+## Attribution & Authorization Audit
+
+| AI Execution & Review (Role & Session) | Git Local Commit Author (Operator Account Only) | Human Authorization Basis (Write vs. Commit) |
+| :--- | :--- | :--- |
+| `Implementer: Codex ([T-102][Impl] toy-heat-grid TASK-004)`; `Reviewer: Claude Code (Tier 2 Blind)` | `demo-operator` *(operator account only; does not imply execution agent or contribution)* | `Write: Authorized Pass 2 patch (F1 & F2)`; `Commit: Authorized Stage 5 commit a1b2c3d` |
 
 ---
 

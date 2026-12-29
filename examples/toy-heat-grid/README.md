@@ -30,7 +30,7 @@ node scripts/triad.mjs validate --report examples/toy-heat-grid/external-reports
 2. **Stage 2 — Human Authorization**
    The human approved `TASK-004`, authorizing Codex to write ONLY inside `examples/toy-heat-grid/src/` (no commits, no `.triad/` edits).
 3. **Stage 3 — Primary Implementation (Codex)**
-   Codex added the CFL stability check and unit tests, verified them live, and wrote append-only report [`2026-01-15_01_codex_cfl-guard-impl.md`](external-reports-box/2026-01-15_01_codex_cfl-guard-impl.md) (with `FACT / PARAPHRASE / UNKNOWN` and `Session Health: GREEN`).
+   Codex added the CFL stability check and unit tests, verified them live, and wrote append-only report [`2026-01-15_01_codex_cfl-guard-impl.md`](external-reports-box/2026-01-15_01_codex_cfl-guard-impl.md) (starting with line-1 `Session:` binding, the 3-column Attribution & Authorization Audit table, `FACT / PARAPHRASE / UNKNOWN`, and `Session Health: GREEN`).
 4. **Stage 4 — Tier 2 Strict Blind Review (Claude Code)**
    In a fresh, context-isolated session (never reading Codex's report or chat history), Claude Code inspected ONLY the spec, `git diff`, and live test execution. It caught two `P1` edge cases Codex missed (`dx <= 0` / non-finite parameters and ragged grid rows) and wrote [`2026-01-15_02_claude_blind-review.md`](external-reports-box/2026-01-15_02_claude_blind-review.md) with verdict **`CHANGES_REQUESTED`** (omitting `Session Health` per blind-review rules).
 5. **Stage 5 — Human Arbitration & Controlled Patch/Commit**

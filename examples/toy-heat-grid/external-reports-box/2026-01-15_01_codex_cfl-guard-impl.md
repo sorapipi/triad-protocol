@@ -1,9 +1,17 @@
+Session: [T-102][Impl] toy-heat-grid TASK-004
+
 # Report — `TASK-004: Add 2D CFL Stability Guard to stepHeat2D`
 
 - **Date**: `2026-01-15`
 - **Role / Agent**: `Implementer (Codex)`
 - **Task Handoff**: `examples/toy-heat-grid/workspace-state/HANDOFF.md` (`TASK-004`)
 - **Report Mode**: `NON-BLIND`
+
+## Attribution & Authorization Audit
+
+| AI Execution & Review (Role & Session) | Git Local Commit Author (Operator Account Only) | Human Authorization Basis (Write vs. Commit) |
+| :--- | :--- | :--- |
+| `Implementer: Codex ([T-102][Impl] toy-heat-grid TASK-004)`; `Reviewer: Claude Code (pending)` | `N/A (not committed)` *(operator account only; does not imply execution agent or contribution)* | `Write: Authorized for examples/toy-heat-grid/src/ (TASK-004)`; `Commit: NOT_AUTHORIZED` |
 
 ---
 

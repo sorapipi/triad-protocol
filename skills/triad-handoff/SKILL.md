@@ -5,7 +5,7 @@ license: MIT
 compatibility: Works with Antigravity (.agents/skills/), Codex (.agents/skills/ and .codex/skills/), and Claude Code (.claude/skills/).
 metadata:
   author: sorapipi
-  version: "1.0.0"
+  version: "1.2.0"
 ---
 
 # Triad Handoff — Contracts, Append-Only Reports & Session Health
@@ -39,6 +39,8 @@ All substantial outputs (implementation reports, review findings, reconciliation
   Example: 2026-01-15_01_codex_cfl-guard-impl.md
   ```
 - **Explicit-Path Read Only**: NEVER run directory listings, glob searches, or recursive scans across `<reports_dir>` by default. Read ONLY the exact file paths explicitly named in `HANDOFF.md`, `LEDGER.md`, or the user's current prompt.
+- **Line-1 `Session:` Hard Binding (Non-Blind Reports)**: Every non-blind report MUST begin on **line 1** with `Session: <thread-name>` (matching its entry in `ACTIVE_THREADS.md`) so the Orchestrator can verify thread identity and detect cross-stream pollution before dispatching the next turn.
+- **3-Column Attribution & Authorization Audit Table**: Place the standard attribution table at the top of every non-blind report distinguishing (1) AI execution & review role/session, (2) local Git commit account (operator identity only, never inferring execution agent or contribution), and (3) human authorization basis (separating write authorization from commit authorization).
 - **Objective Body + Epistemic Tags**: Every report MUST separate `FACT (Measured)`, `PARAPHRASE (Reported)`, and `UNKNOWN`, and verify Git state with live commands (`git status --short`, `git diff --stat`).
 
 Load [references/report-template.md](references/report-template.md) before writing any implementation or coordination report.

@@ -71,13 +71,14 @@ npx skills add sorapipi/triad-protocol --skill triad-blind-review
 
 ```bash
 git clone https://github.com/sorapipi/triad-protocol.git
+# Sync into a specific project workspace (.agents/skills, .codex/skills, .claude/skills)
 node triad-protocol/scripts/triad.mjs sync --target /path/to/your-repo
+
+# Or sync once to your user-global skill directories (~/.gemini/config/skills, ~/.codex/skills, ~/.claude/skills)
+node triad-protocol/scripts/triad.mjs sync --global
 ```
 
-This safely copies all three skills into:
-- `.agents/skills/` *(Antigravity & Codex open standard)*
-- `.codex/skills/` *(Codex explicit skill path)*
-- `.claude/skills/` *(Claude Code skill path)*
+Workspace sync (`--target`) copies all three skills into `.agents/skills/`, `.codex/skills/`, and `.claude/skills/`. Global sync (`--global`) installs them directly into `~/.gemini/config/skills`, `~/.codex/skills`, and `~/.claude/skills` (supports `--agents antigravity,codex,claude` filtering).
 
 ---
 
@@ -119,17 +120,17 @@ All skills follow the [Agent Skills Open Standard](https://agentskills.io) with 
 
 | Skill | Trigger & Responsibility | Key References |
 | :--- | :--- | :--- |
-| **`triad-protocol`** | Master constitution: role boundaries, 6-stage loop, anti-overwrite / anti-hallucination / anti-fragmentation gates, state ledger | `role-boundaries.md`, `ledger-template.md`, `workflow-spec-template.md` |
-| **`triad-handoff`** | Task handoff packets (`HANDOFF.md`), out-of-repo append-only `<reports_dir>`, `Session Health` thresholds & `ACTIVE_THREADS.md` rotation | `handoff-template.md`, `report-template.md`, `session-health-rubric.md` |
-| **`triad-blind-review`** | Tier 1 independent review & Tier 2 **Strict Blind Review** (zero history/reasoning), read-only live verification, adversarial checklist | `adversarial-checklist.md`, `blind-review-template.md` |
+| **`triad-protocol`** | Master constitution: role boundaries, 6-stage loop, Pre-Dispatch 3-Step Gate, Light batching + SHA-256 fast-path, anti-overwrite / anti-hallucination / anti-tailgating / anti-fragmentation gates | `role-boundaries.md`, `ledger-template.md`, `workflow-spec-template.md`, `operational-appendices.md` |
+| **`triad-handoff`** | Task handoff packets (`HANDOFF.md`), out-of-repo append-only `<reports_dir>`, line-1 `Session:` binding, 3-column attribution audit table, `Session Health` & `ACTIVE_THREADS.md` rotation | `handoff-template.md`, `report-template.md`, `session-health-rubric.md` |
+| **`triad-blind-review`** | Tier 1 independent review & Tier 2 **Strict Blind Review** (zero history + platform auto-injection pre-check), `ACCEPTED_WITH_FOLLOW_UP` SHA-256 fast-path, read-only live verification | `adversarial-checklist.md`, `blind-review-template.md` |
 
 ---
 
 ## Three Hard Gates
 
 1. **Anti-Overwrite**: Single-writer governance for `.triad/`, strict per-`<project>` directory isolation for parallel work, and mandatory re-read before write.
-2. **Anti-Hallucination**: Every claim is explicitly separated into `FACT (Measured)`, `PARAPHRASE (Reported)`, or `UNKNOWN`; commit/branch status is always checked via live Git commands.
-3. **Anti-Fragmentation**: Every non-blind report closes with a `## Session Health` status (`GREEN` / `YELLOW` / `RED`); when thresholds hit, the Orchestrator reconciles `ACTIVE_THREADS.md` and boots a clean thread with minimal cited inputs.
+2. **Anti-Hallucination & Anti-Tailgating**: Every claim is explicitly separated into `FACT (Measured)`, `PARAPHRASE (Reported)`, or `UNKNOWN`; commit/branch status is always checked via live Git commands, and repo Markdown forbids stale-on-commit self-referential status sentences.
+3. **Anti-Fragmentation & Pre-Dispatch Gate**: Every non-blind report opens with line-1 `Session: <thread-name>` and closes with `## Session Health` (`GREEN` / `YELLOW` / `RED`). Before dispatching any turn, the Orchestrator runs the 3-step pre-dispatch check (reconcile `ACTIVE_THREADS.md`, inspect the target's latest report, rotate on threshold or red-flag cross-stream topic mismatch). Light housekeeping edits batch into Heavy milestones, and `ACCEPTED_WITH_FOLLOW_UP` with verified expected SHA-256 skips redundant second reviews.
 
 ---
 
@@ -157,9 +158,15 @@ node scripts/triad.mjs validate --report examples/toy-heat-grid/external-reports
 | Command | Purpose |
 | :--- | :--- |
 | `node scripts/triad.mjs init` | Scaffold `.triad/` handoff files and out-of-repo `<reports_dir>` |
-| `node scripts/triad.mjs sync` | Copy all skills into `.agents/skills/`, `.codex/skills/`, and `.claude/skills/` |
-| `node scripts/triad.mjs validate` | Audit `.triad/` state integrity and non-blind / blind report compliance |
+| `node scripts/triad.mjs sync` | Copy all skills into workspace (`.agents/`, `.codex/`, `.claude/`) or user-global (`--global`: `~/.gemini/config/skills`, `~/.codex/skills`, `~/.claude/skills`) |
+| `node scripts/triad.mjs validate` | Audit `.triad/` state integrity (with anti-tailgating warnings) and non-blind (`Session:` line-1 + `Session Health`) / blind (`ACCEPTED_WITH_FOLLOW_UP`) report compliance |
 | `node scripts/triad.mjs privacy-scan` | Scan a directory for accidental local paths, emails, or secret patterns before publishing |
+
+---
+
+## Official Companion — `triad-relay` *(Reserved / Upcoming)*
+
+`triad-protocol` stays intentionally **file-first and daemon-free**. For teams that later want automated cross-agent message routing, scheduled report-box watching, or one-way `UNVERIFIED` cloud inbox bridging without sacrificing separation of powers, an official companion repository — **`triad-relay`** — is planned to sit cleanly on top of the exact same `.triad/` contracts and `<reports_dir>` format.
 
 ---
 

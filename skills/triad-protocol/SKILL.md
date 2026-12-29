@@ -5,7 +5,7 @@ license: MIT
 compatibility: Works with Antigravity (.agents/skills/), Codex (.agents/skills/ and .codex/skills/), and Claude Code (.claude/skills/). Zero external CLI coupling; requires only filesystem and Git access.
 metadata:
   author: sorapipi
-  version: "1.0.0"
+  version: "1.2.0"
 ---
 
 # Triad Protocol — File-First Separation of Powers for Multi-Agent Engineering
@@ -58,11 +58,20 @@ Keep governance files minimal, deterministic, and human-readable:
   - `UNKNOWN`: Not yet inspected or verified. Never guess to fill a gap.
 - **Objective Body Only**: Report bodies record objective observations, file diffs, and command exit codes—no speculative confidence or unverifiable claims.
 - **Git Is Ground Truth**: Never infer branch, staged state, or commit status from markdown prose. Always verify via live `git status` and `git log -n 3`.
+- **Anti-Tailgating Discipline**: Formal repository Markdown files (`LEDGER.md`, `HANDOFF.md`, `WORKFLOW_SPEC.md`, `README.md`, etc.) MUST NOT contain self-referential status sentences that go stale the moment a commit lands (e.g., *"not yet reviewed in this round"*, *"pending commit"*, *"uncommitted changes"*, *"本轮尚未复核"*, *"待提交"*). Live commit/working-tree status MUST always be checked via `git status` / `git log`, and review status via explicit report paths in `<reports_dir>`.
 
 ### Gate C — Anti-Fragmentation (Session Health)
 - Every **non-blind** report MUST end with a `## Session Health` section (context load, open loops, drift risk, handoff recommendation).
 - When a thread crosses the handoff threshold (high context load, scope creep, or multi-task fatigue), the Orchestrator reconciles `ACTIVE_THREADS.md` and issues a clean handoff packet for a fresh session.
 - **Exception**: Strict Blind Review reports MUST omit `Session Health` to keep blind sessions stateless and single-shot.
+
+### Orchestrator Pre-Dispatch 3-Step Gate
+Before issuing any `HANDOFF.md` or dispatching a turn to an Implementer or Reviewer, the Orchestrator MUST run this 3-step check:
+1. **Check `ACTIVE_THREADS.md`**: Locate the target agent's active thread slot and assigned `<project>` scope.
+2. **Inspect Most Recent 1 Report**: Read ONLY the explicit path of the target agent's most recent report in `<reports_dir>`, verifying its line-1 `Session: <thread-name>` binding and its `## Session Health` status (`GREEN` / `YELLOW` / `RED`).
+3. **Enforce Rotation & Workstream Isolation**:
+   - If `Session Health` hits a rotation threshold (`YELLOW` at task boundary or `RED`), rotate to a fresh thread **first** before dispatching new work.
+   - If the candidate thread's most recent topic does NOT match the target workstream, raise a mandatory **RED FLAG (`CROSS-STREAM POLLUTION RISK`)** and require a fresh thread instead of reusing the mismatched session.
 
 ---
 
@@ -95,7 +104,15 @@ Follow this sequence for every non-trivial task:
 
 ---
 
-## 5. When to Load Companion Skills
+## 5. Change Tiers & Fast-Path Closing
+
+- **Light Tier Batching**: Trivial documentation pointer updates, checkbox ticks, or non-behavioral housekeeping edits MAY be batched into the next **Heavy** milestone instead of triggering standalone review cycles.
+- **Expected SHA-256 Fast-Path (`ACCEPTED_WITH_FOLLOW_UP`)**: When Stage 4 Independent Review returns verdict `ACCEPTED_WITH_FOLLOW_UP` accompanied by an exact micro-patch specification plus expected byte count and SHA-256 digest, and the Implementer applies the patch matching the exact byte count and SHA-256 with all required tests passing, Stage 4 re-review MAY be skipped to proceed directly to Stage 5 (Human Arbitration & Controlled Commit).
+
+---
+
+## 6. When to Load Companion Skills & Operational Appendices
 
 - Loading or writing `HANDOFF.md`, writing to `<reports_dir>`, or checking `Session Health` thresholds → also follow **`triad-handoff`**.
 - Performing read-only diff verification, live test reproduction, or strict context-isolated blind review → also follow **`triad-blind-review`**.
+- Integrating an external 24×7 cloud single-primary agent (`[Module: <Name>]` isolation & one-way `UNVERIFIED` inbox) or locking SHA-256 fixtures on Windows (`core.autocrlf=true` + `.gitattributes` `-text`) → read [references/operational-appendices.md](references/operational-appendices.md).

@@ -72,14 +72,14 @@ npx skills add sorapipi/triad-protocol --skill triad-blind-review
 
 ```bash
 git clone https://github.com/sorapipi/triad-protocol.git
+# 同步到指定项目工作区（.agents/skills、.codex/skills、.claude/skills）
 node triad-protocol/scripts/triad.mjs sync --target /path/to/your-repo
+
+# 或一次性同步到当前用户的全局技能目录（~/.gemini/config/skills、~/.codex/skills、~/.claude/skills）
+node triad-protocol/scripts/triad.mjs sync --global
 ```
 
-`sync` 会把三个技能分别复制到目标仓库中的以下目录。
-
-- `.agents/skills/`（Antigravity 和 Codex 共用的开放标准路径）
-- `.codex/skills/`（Codex 专用路径）
-- `.claude/skills/`（Claude Code 专用路径）
+项目级同步（`--target`）会将三个技能复制到目标仓库的 `.agents/skills/`、`.codex/skills/` 与 `.claude/skills/`；全局同步（`--global`）会直接安装到 `~/.gemini/config/skills`、`~/.codex/skills` 与 `~/.claude/skills`（均支持通过 `--agents antigravity,codex,claude` 按需过滤）。
 
 ---
 
@@ -127,17 +127,17 @@ node triad-protocol/scripts/triad.mjs validate --report /path/to/reports/2026-01
 
 | 技能 | 使用场景与职责 | 主要参考文件 |
 | :--- | :--- | :--- |
-| **`triad-protocol`** | 制定协作总则，明确角色边界、六阶段流程、三项强制规则和状态台账的维护方式 | `role-boundaries.md`、`ledger-template.md`、`workflow-spec-template.md` |
-| **`triad-handoff`** | 编写交接单 `HANDOFF.md`，管理仓库外只追加的 `<reports_dir>`，根据 `Session Health` 阈值安排会话交接并更新 `ACTIVE_THREADS.md` | `handoff-template.md`、`report-template.md`、`session-health-rubric.md` |
-| **`triad-blind-review`** | 执行一级独立审查或二级**严格盲审**（隔离历史对话和推理记录），以只读方式现场验证，按清单主动寻找反例 | `adversarial-checklist.md`、`blind-review-template.md` |
+| **`triad-protocol`** | 制定协作总则，包含角色边界、六阶段流程、派发前 3 步门禁、Light 档攒批与预期 SHA-256 快车道、防覆盖/防幻觉/反追尾/防割裂门禁 | `role-boundaries.md`、`ledger-template.md`、`workflow-spec-template.md`、`operational-appendices.md` |
+| **`triad-handoff`** | 编写交接单 `HANDOFF.md`，管理仓库外只追加 `<reports_dir>`、非盲审报告首行 `Session:` 硬绑定、三栏归属审计表与 `Session Health` 轮换 | `handoff-template.md`、`report-template.md`、`session-health-rubric.md` |
+| **`triad-blind-review`** | 执行一级独立审查或二级**严格盲审**（隔离历史 + 平台自动注入预检）、支持 `ACCEPTED_WITH_FOLLOW_UP` 预期哈希免二审、以只读方式现场验证 | `adversarial-checklist.md`、`blind-review-template.md` |
 
 ---
 
 ## 三项强制规则
 
 1. **防止覆盖。** `.triad/` 只由一方维护。并行工作时，各 `<project>` 目录的写入权限严格隔离，写入前必须重读相关文件。
-2. **防止误报。** 每项陈述都要标明属于 `FACT (Measured)`、`PARAPHRASE (Reported)` 还是 `UNKNOWN`。分支和提交状态必须通过现场运行 Git 命令确认。
-3. **防止交接断档。** 每份非盲审报告都以 `## Session Health` 结尾，标明 `GREEN`、`YELLOW` 或 `RED`。达到交接阈值时，协调者核对并更新 `ACTIVE_THREADS.md`，只带上必要材料及其出处，在新会话中继续工作。
+2. **防止误报与反追尾。** 每项陈述都要标明属于 `FACT (Measured)`、`PARAPHRASE (Reported)` 还是 `UNKNOWN`；正式仓库 Markdown 禁止写“本轮尚未复核 / 待提交”等一提交即过期的自指状态句，分支与提交状态一律以现场 `git status` / `git log` 为准。
+3. **防止交接断档与派发前 3 步门禁。** 每份非盲审报告首行硬绑定 `Session: <thread-name>`、文末附 `## Session Health`（`GREEN` / `YELLOW` / `RED`）。协调者派发前必须核对 `ACTIVE_THREADS.md` 与目标端最近 1 份报告，触发阈值先换串，主题跨线强制红牌隔离。Light 档微小维护攒至下个 Heavy 里程碑合批；`ACCEPTED_WITH_FOLLOW_UP` 命中预期 SHA-256 且测试全过时可免二次复核直通人工裁决。
 
 ---
 
@@ -166,9 +166,15 @@ node scripts/triad.mjs validate --report examples/toy-heat-grid/external-reports
 | 命令 | 用途 |
 | :--- | :--- |
 | `node scripts/triad.mjs init` | 创建 `.triad/` 协作与交接文件，以及仓库外的 `<reports_dir>` |
-| `node scripts/triad.mjs sync` | 把全部技能复制到 `.agents/skills/`、`.codex/skills/` 和 `.claude/skills/` |
-| `node scripts/triad.mjs validate` | 检查 `.triad/` 状态文件是否完整，校验普通报告和盲审报告是否符合各自的要求 |
+| `node scripts/triad.mjs sync` | 将全部技能同步到项目工作区（`.agents/`、`.codex/`、`.claude/`）或用户全局目录（`--global`：`~/.gemini/config/skills`、`~/.codex/skills`、`~/.claude/skills`） |
+| `node scripts/triad.mjs validate` | 校验 `.triad/` 状态完整性（含反追尾 `[WARN]` 扫描）、非盲审报告首行 `Session:` 与 `Session Health`，以及盲审报告（含 `ACCEPTED_WITH_FOLLOW_UP`）合规性 |
 | `node scripts/triad.mjs privacy-scan` | 发布前扫描指定目录，查找可能误写入的本地路径、邮箱地址和密钥等敏感信息 |
+
+---
+
+## 官方配套工具 — `triad-relay`（预留 / 规划中）
+
+`triad-protocol` 自身保持纯粹的**文件优先与零后台常驻**定位。如果你后续希望在不破坏三权分立边界的前提下，实现自动化跨端消息转发、报告盒监听或外部云端 `UNVERIFIED` 单向收件箱桥接，官方配套仓库 **`triad-relay`** 将直接建立在同一套 `.triad/` 契约与 `<reports_dir>` 规范之上。
 
 ---
 

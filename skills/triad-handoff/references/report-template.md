@@ -1,14 +1,23 @@
 # Append-Only Implementation / Coordination Report Template
 
 Save as a **new file** in `<reports_dir>/YYYY-MM-DD_<seq>_<agent>_<slug>.md`. Never edit a previous report in place.
+*Line-1 Rule*: Every non-blind report MUST start on line 1 with `Session: <thread-name>`.
 
 ```markdown
+Session: <thread-name>
+
 # Report — `<TASK-ID>: <Short Title>`
 
 - **Date**: `YYYY-MM-DD`
 - **Role / Agent**: `Implementer (Codex)` *(or `Orchestrator (Antigravity)`)*
 - **Task Handoff**: `<workspace>/.triad/HANDOFF.md` (`<TASK-ID>`)
 - **Report Mode**: `NON-BLIND`
+
+## Attribution & Authorization Audit
+
+| AI Execution & Review (Role & Session) | Git Local Commit Author (Operator Account Only) | Human Authorization Basis (Write vs. Commit) |
+| :--- | :--- | :--- |
+| `Implementer: Codex (<thread-name>)`; `Reviewer: <agent-or-TBD>` | `<git-user-or-N/A>` *(operator account only; does not imply execution agent or contribution)* | `Write: <authorized scope & ref>`; `Commit: <NOT_AUTHORIZED | authorized ref>` |
 
 ---
 

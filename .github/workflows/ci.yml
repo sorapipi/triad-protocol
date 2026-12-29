@@ -22,8 +22,8 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
 
-      - name: Test the heat grid
-        run: node --test examples/toy-heat-grid/src/heat_grid.test.mjs
+      - name: Run unit and CLI tests
+        run: node --test examples/toy-heat-grid/src/heat_grid.test.mjs scripts/triad.test.mjs
 
       - name: Validate example state and reports
         run: |
@@ -59,11 +59,15 @@ jobs:
       - name: Smoke test init, sync, and validate
         run: |
           root=/tmp/triad-ci-smoke
-          mkdir "$root"
+          mkdir -p "$root/home"
           node scripts/triad.mjs init --target "$root/workspace" --project smoke --reports-dir "$root/reports"
           node scripts/triad.mjs sync --target "$root/workspace"
           for agent in .agents .codex .claude; do
             diff -r skills "$root/workspace/$agent/skills"
+          done
+          TRIAD_HOME="$root/home" node scripts/triad.mjs sync --global
+          for dir in .gemini/config/skills .codex/skills .claude/skills; do
+            diff -r skills "$root/home/$dir"
           done
           # Fresh templates intentionally retain placeholders until the first task.
           node scripts/triad.mjs validate --state-dir "$root/workspace/.triad"
