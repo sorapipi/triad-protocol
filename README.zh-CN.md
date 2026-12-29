@@ -172,9 +172,9 @@ node scripts/triad.mjs validate --report examples/toy-heat-grid/external-reports
 
 ---
 
-## 官方配套工具 — `triad-relay`（预留 / 规划中）
+## 官方配套工具 — [`triad-relay`](https://github.com/sorapipi/triad-relay)
 
-`triad-protocol` 自身保持纯粹的**文件优先与零后台常驻**定位。如果你后续希望在不破坏三权分立边界的前提下，实现自动化跨端消息转发、报告盒监听或外部云端 `UNVERIFIED` 单向收件箱桥接，官方配套仓库 **`triad-relay`** 将直接建立在同一套 `.triad/` 契约与 `<reports_dir>` 规范之上。
+`triad-protocol` 自身保持纯粹的**文件优先与零后台常驻**定位。当你在多个项目与多个 AI 窗口间并行推进时，官方零依赖配套工具 [**`triad-relay`**](https://github.com/sorapipi/triad-relay) 直接只读架设在同一套 `.triad/` 契约与 `<reports_dir>` 规范之上——提供仅限 `127.0.0.1` 的本地任务看板、适配 Windows 防抖/静默/尾部校验的多项目报告盒监听、路由卡解析、桌面提醒以及 4 态防重贴闭环。
 
 ---
 

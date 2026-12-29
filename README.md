@@ -164,9 +164,9 @@ node scripts/triad.mjs validate --report examples/toy-heat-grid/external-reports
 
 ---
 
-## Official Companion — `triad-relay` *(Reserved / Upcoming)*
+## Official Companion — [`triad-relay`](https://github.com/sorapipi/triad-relay)
 
-`triad-protocol` stays intentionally **file-first and daemon-free**. For teams that later want automated cross-agent message routing, scheduled report-box watching, or one-way `UNVERIFIED` cloud inbox bridging without sacrificing separation of powers, an official companion repository — **`triad-relay`** — is planned to sit cleanly on top of the exact same `.triad/` contracts and `<reports_dir>` format.
+`triad-protocol` stays intentionally **file-first and daemon-free**. When running multiple agents across projects in parallel, the official zero-dependency companion [**`triad-relay`**](https://github.com/sorapipi/triad-relay) sits read-only on top of the exact same `.triad/` contracts and `<reports_dir>` formats—providing a `127.0.0.1` local task board, Windows-safe report-box watching, routing-card parsing, desktop notifications, and a 4-state anti-duplicate-relay workflow.
 
 ---
 
