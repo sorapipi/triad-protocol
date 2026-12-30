@@ -64,3 +64,26 @@ Long-running sessions degrade silently. To prevent context rot and conflicting p
      - Registers the fresh thread slot with a minimal bootstrap bundle: `LEDGER.md` + `WORKFLOW_SPEC.md` + active `HANDOFF.md` + explicit cited report paths.
 
 Load [references/session-health-rubric.md](references/session-health-rubric.md) for exact thresholds and retirement steps.
+
+---
+
+## 4. Turn-Closing Discipline & Native `triad-relay` Routing Card
+
+### No Post-Report Follow-Up Modal
+Once an Implementer or Reviewer writes its append-only report to `<reports_dir>` and prints the concise conclusion (plus `Session Health` for non-blind reports) in chat, it **MUST end the turn immediately**:
+- Unless genuinely `BLOCKED` mid-task by a permission conflict or missing specification, **NEVER** invoke interactive question/modal tools (e.g., `AskUserQuestion`) after report completion to ask whether to draft next-hop prompts or follow-up handoffs.
+- Next-hop routing and follow-up handoff drafting belong exclusively to the **Orchestrator**.
+
+### Native `triad-relay` Routing Card
+When the Orchestrator generates a cross-agent dispatch prompt, wrap the prompt body by default with the `triad-relay` routing header so a local `triad-relay` board can create task cards in one click and auto-match/notify when the report lands:
+
+```text
+项目: <project-id>
+任务: <concise task title>
+发往: <Codex | Claude Code> (<Exact Target Thread Title>)
+预期报告匹配模式: <report-basename-glob.md>
+回传目标: Antigravity / <Exact Current Thread Title>
+回传模式: 自动摘录
+---
+<dispatch prompt body>
+```
